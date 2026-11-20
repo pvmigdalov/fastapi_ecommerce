@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Body, Depends, status
 from fastapi.security import OAuth2PasswordRequestForm
 
 from app.auth_utils import AuthHelper
@@ -11,7 +11,7 @@ from app.dependencies import (
     get_current_user,
 )
 from app.models import User as UserModel
-from app.schemas import CreateUser, User
+from app.schemas import CreateUser, JWTTokens, User
 
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
@@ -37,12 +37,27 @@ async def create_user(session: session_dependency, user: CreateUser):
 async def get_token(
     session: session_dependency,
     form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
-):
+) -> JWTTokens:
     user = await AuthHelper.authenticate_user(
         session, form_data.username, form_data.password
     )
-    token = AuthHelper.create_token(user, type_="access")
-    return {"access_token": token, "token_type": "bearer"}
+    return JWTTokens(
+        access_token=AuthHelper.create_token(user, type_="access"),
+        refresh_token=AuthHelper.create_token(user, type_="refresh"),
+        token_type="bearer",
+    )
+
+
+@router.post("/refresh")
+async def refresh_tokens(
+    session: session_dependency, refresh_token: Annotated[str, Body(...)]
+) -> JWTTokens:
+    tokens = await AuthHelper.refresh_tokens(session, refresh_token)
+    return JWTTokens(
+        access_token=tokens["access"],
+        refresh_token=tokens["refresh"],
+        token_type="bearer",
+    )
 
 
 @router.get("/me", response_model=User)

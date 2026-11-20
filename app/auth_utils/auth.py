@@ -1,5 +1,5 @@
 from datetime import datetime, timedelta, timezone
-from typing import Literal
+from typing import Literal, TypedDict
 from uuid import UUID
 
 import jwt
@@ -37,6 +37,11 @@ class JWTPayload(BaseModel):
     exp: int
 
 
+class Tokens(TypedDict):
+    access: str
+    refresh: str
+
+
 @non_instantiable
 class AuthHelper:
     password_util: PasswordHash = PasswordHash.recommended()
@@ -66,8 +71,9 @@ class AuthHelper:
         cls,
         session: AsyncSession,
         user_jwt: str,
+        token_type: Literal["access", "refresh"] = "access",
     ) -> User:
-        payload = cls.verify_token(user_jwt, type_="access")
+        payload = cls.verify_token(user_jwt, type_=token_type)
         user = await UserCrudManager.select_by_id(session, UUID(payload.user_id))
         if not user or not user.is_active:
             raise UserDoesNotExistsException(status_code=401)
@@ -136,6 +142,17 @@ class AuthHelper:
         if payload.type != type_:
             raise InvalidJWTTypeException(status_code=401, type_=type_)
         return payload
+
+    @classmethod
+    async def refresh_tokens(cls, session: AsyncSession, refresh_token: str) -> Tokens:
+        user = await cls.get_current_user(
+            session=session, user_jwt=refresh_token, token_type="refresh"
+        )
+
+        return {
+            "access": cls.create_token(user, "access"),
+            "refresh": cls.create_token(user, "refresh"),
+        }
 
     @classmethod
     def _decode_token(cls, token: str) -> dict:

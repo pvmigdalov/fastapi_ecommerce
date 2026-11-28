@@ -11,23 +11,26 @@ async def create_admin(name: str, username: str, email: str, password: str):
     session_factory = get_db_session()
     session = await anext(session_factory)
 
-    user = await UserCrudManager.select_by_username_or_email(session, username, email)
-    if user:
-        raise ValueError("User exsits")
+    try:
+        user = await UserCrudManager.select_by_username_or_email(
+            session, username, email
+        )
+        if user:
+            raise ValueError("User exsits")
 
-    admin = User(
-        name=name,
-        username=username,
-        email=email,
-        hashed_password=AuthHelper.password_util.hash(password),
-        user_role=UserRole.ADMIN,
-    )
-    await UserCrudManager.add(session, admin)
-
-    await session.close()
-    await session_factory.aclose()
-
-    print("Admin created")
+        admin = User(
+            name=name,
+            username=username,
+            email=email,
+            hashed_password=AuthHelper.password_util.hash(password),
+            user_role=UserRole.ADMIN,
+        )
+        await UserCrudManager.add(session, admin)
+    else:
+        print("Admin created")
+    finally:
+        await session.close()
+        await session_factory.aclose()
 
 
 if __name__ == "__main__":

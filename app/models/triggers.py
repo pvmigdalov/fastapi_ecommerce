@@ -73,3 +73,40 @@ drop_reviews_rating_trigger = DDL(
     DROP TRIGGER IF EXISTS reviews_rating_trigger ON reviews;
     """
 )
+
+create_set_updated_at_func = DDL(
+    """
+    CREATE OR REPLACE FUNCTION set_updated_at()
+    RETURNS TRIGGER AS $$
+    BEGIN
+        NEW.updated_at = now();
+        RETURN NEW;
+    END;
+    $$ LANGUAGE plpgsql;
+    """
+)
+
+drop_set_updated_at_func = DDL(
+    """
+    DROP FUNCTION IF EXISTS set_updated_at();
+    """
+)
+
+
+def create_set_updated_at_triger_ddl(tablename: str) -> DDL:
+    return DDL(
+        f"""
+        CREATE TRIGGER {tablename}_set_updated_at
+        BEFORE UPDATE ON {tablename}
+        FOR EACH ROW
+        EXECUTE FUNCTION set_updated_at();
+        """
+    )
+
+
+def drop_set_updated_at_triger_ddl(tablename: str) -> DDL:
+    return DDL(
+        f"""
+        DROP TRIGGER IF EXISTS {tablename}_set_updated_at ON {tablename}; 
+        """
+    )

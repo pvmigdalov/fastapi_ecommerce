@@ -3,15 +3,30 @@ from collections.abc import Mapping
 from typing import Any, Sequence
 from uuid import UUID
 
-from sqlalchemy import select, true
+from sqlalchemy import Select, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import Base
+from app.schemas import PagePaginationSchema
 from app.utils import classproperty
+
+
+class Paginator(ABC):
+    @abstractmethod
+    def inject(self, stmt: Select, page: int, page_size: int) -> Select: ...
+
+
+class PagePaginator(Paginator):
+    def __init__(self, model: type[Base]):
+        self.model = model
+
+    def inject(self, stmt: Select, page: int, page_size: int) -> Select:
+        return stmt.limit(page_size).offset((page - 1) * page_size)
 
 
 class AbstractCrudManager[T: Base](ABC):
     Model: type[T]
+    paginator: Paginator | None = None
 
     @classmethod
     @abstractmethod
@@ -19,7 +34,12 @@ class AbstractCrudManager[T: Base](ABC):
 
     @classmethod
     @abstractmethod
-    async def select(cls, session: AsyncSession, **conditions: Any) -> Sequence[T]: ...
+    async def select(
+        cls,
+        session: AsyncSession,
+        pagination: PagePaginationSchema | None = None,
+        **conditions: Any,
+    ) -> Sequence[T]: ...
 
     @classmethod
     @abstractmethod
@@ -41,6 +61,7 @@ class AbstractCrudManager[T: Base](ABC):
 
 class BaseCrudManager[T: Base](AbstractCrudManager[T]):
     Model: type[T]
+    paginator: Paginator | None = None
 
     @classmethod
     async def add(cls, session: AsyncSession, obj: T, commit: bool = True) -> None:
@@ -51,12 +72,22 @@ class BaseCrudManager[T: Base](AbstractCrudManager[T]):
 
     @classmethod
     async def select(
-        cls, session: AsyncSession, is_active: bool = True, **conditions: Any
+        cls,
+        session: AsyncSession,
+        pagination: PagePaginationSchema | None = None,
+        is_active: bool = True,
+        **conditions: Any,
     ) -> Sequence[T]:
-        stmt = select(cls.Model).where(cls.Model.is_active == is_active)
+        stmt = (
+            select(cls.Model)
+            .where(cls.Model.is_active == is_active)
+            .order_by(cls.Model.created_at.desc(), cls.Model.id)
+        )
         for column_name, value in conditions.items():
             if column := getattr(cls.Model, column_name, None):
                 stmt = stmt.where(column == value)
+        if cls.paginator and pagination:
+            stmt = cls.paginator.inject(stmt, pagination.page, pagination.page_size)
         res = await session.scalars(stmt)
         return res.all()
 

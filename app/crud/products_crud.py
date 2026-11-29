@@ -4,7 +4,8 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Product
-from .crud import BaseCrudManager
+from app.schemas import PagePaginationSchema
+from .crud import BaseCrudManager, PagePaginator
 
 
 if TYPE_CHECKING:
@@ -13,10 +14,13 @@ if TYPE_CHECKING:
 
 class ProductCrudManager(BaseCrudManager[Product]):
     Model = Product
+    paginator = PagePaginator(Product)
 
     @classmethod
-    async def select_all_active(cls, session: AsyncSession) -> Sequence[Product]:
-        return await cls.select(session)
+    async def select_all_active(
+        cls, session: AsyncSession, pagination: PagePaginationSchema | None = None
+    ) -> Sequence[Product]:
+        return await cls.select(session, pagination)
 
     @classmethod
     async def select_products_by_category(

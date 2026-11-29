@@ -1,7 +1,7 @@
 from typing import Annotated, Sequence
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, status, Query
 from slugify import slugify
 
 from app.crud import CategoryCrudManager, ProductCrudManager
@@ -17,14 +17,17 @@ from app.exceptions.products import (
 )
 from app.models import Product as ProductModel
 from app.models import User
+from app.schemas import PagePaginationSchema
 from app.schemas import Product, ProductCreate, ProductUpdate
 
 router = APIRouter(prefix="/products", tags=["Products"])
 
 
 @router.get("/", response_model=Sequence[Product])
-async def get_all_products(session: session_dependency):
-    return await ProductCrudManager.select_all_active(session)
+async def get_all_products(
+    session: session_dependency, pagination: Annotated[PagePaginationSchema, Query()]
+):
+    return await ProductCrudManager.select_all_active(session, pagination)
 
 
 @router.post(

@@ -30,5 +30,5 @@ class User(Base):
         nullable=False,
     )
 
-    products: Mapped[list["Product"]] = relationship("Product", back_populates="user")
-    reviews: Mapped[list["Review"]] = relationship("Review", back_populates="user")
+    products: Mapped[list[Product]] = relationship("Product", back_populates="user")
+    reviews: Mapped[list[Review]] = relationship("Review", back_populates="user")

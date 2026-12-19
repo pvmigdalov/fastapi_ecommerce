@@ -1,6 +1,6 @@
 import asyncio
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent.absolute()))
@@ -22,8 +22,6 @@ async def set_created_at(model: type[Base], datetime_utc: datetime):
             .values(created_at=datetime_utc)
         )
         await session.commit()
-    except Exception:
-        raise
     else:
         cur_task = asyncio.current_task()
         if cur_task:
@@ -34,7 +32,7 @@ async def set_created_at(model: type[Base], datetime_utc: datetime):
 
 
 async def main():
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     tasks = [
         asyncio.create_task(set_created_at(model, now), name=model.__tablename__)
         for model in (Category, Product, Review, User)

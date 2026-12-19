@@ -1,6 +1,6 @@
 import uuid
+from collections.abc import AsyncGenerator
 from datetime import datetime
-from typing import AsyncGenerator
 
 from sqlalchemy import DateTime, func
 from sqlalchemy.dialects.postgresql import UUID
@@ -13,7 +13,7 @@ engine = create_async_engine(settings.db_settings.database_url, echo=True)  # py
 Session = async_sessionmaker(engine, expire_on_commit=False, class_=AsyncSession)
 
 
-async def get_db_session() -> AsyncGenerator[AsyncSession, None]:
+async def get_db_session() -> AsyncGenerator[AsyncSession]:
     async with Session() as session:
         yield session
 

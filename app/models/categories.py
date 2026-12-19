@@ -20,12 +20,8 @@ class Category(Base):
         UUID(as_uuid=True), ForeignKey("categories.id"), nullable=True
     )
 
-    products: Mapped[list["Product"]] = relationship(
-        "Product", back_populates="category"
-    )
-    children: Mapped[list["Category"]] = relationship(
-        "Category", back_populates="parent"
-    )
-    parent: Mapped["Category | None"] = relationship(
+    products: Mapped[list[Product]] = relationship("Product", back_populates="category")
+    children: Mapped[list[Category]] = relationship("Category", back_populates="parent")
+    parent: Mapped[Category | None] = relationship(
         "Category", remote_side="Category.id", back_populates="children"
     )

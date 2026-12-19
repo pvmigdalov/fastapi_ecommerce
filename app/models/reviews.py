@@ -28,8 +28,8 @@ class Review(Base):
     comment: Mapped[str] = mapped_column(String(5000), nullable=False)
     grade: Mapped[int] = mapped_column(nullable=False)
 
-    product: Mapped["Product"] = relationship("Product", back_populates="reviews")
-    user: Mapped["User"] = relationship("User", back_populates="reviews")
+    product: Mapped[Product] = relationship("Product", back_populates="reviews")
+    user: Mapped[User] = relationship("User", back_populates="reviews")
 
     __table_args__ = (
         Index(

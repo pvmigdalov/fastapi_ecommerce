@@ -1,4 +1,4 @@
-from typing import Annotated, NoReturn
+from typing import Annotated
 
 from fastapi import Depends, status
 from fastapi.security import OAuth2PasswordBearer
@@ -24,7 +24,7 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/token")
 
 async def check_user_by_username_or_email(
     session: session_dependency, user: CreateUser
-) -> NoReturn | None:
+) -> None:
     checked_user = await UserCrudManager.select_by_username_or_email(
         session, user.username, user.email
     )

@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
 from typing import Annotated
 
@@ -48,6 +48,6 @@ class User(BaseModel):
     email: EmailStr
     user_role: UserRoleWithAdmin
     created_at: Annotated[
-        datetime, Field(datetime.now(tz=timezone.utc), description="Created at")
+        datetime, Field(datetime.now(tz=UTC), description="Created at")
     ]
     model_config = ConfigDict(from_attributes=True)

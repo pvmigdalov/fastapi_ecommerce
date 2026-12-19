@@ -1,4 +1,5 @@
-from typing import TYPE_CHECKING, Sequence
+from collections.abc import Sequence
+from typing import TYPE_CHECKING
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -27,7 +28,7 @@ class ProductCrudManager(BaseCrudManager[Product]):
         cls,
         session: AsyncSession,
         category_slug: str,
-        CategoryCM: type["CategoryCrudManager"],
+        CategoryCM: type[CategoryCrudManager],
     ) -> Sequence[Product]:
         category_hierarchy_ids = await CategoryCM.get_hierarchy_ids(
             session, slug=category_slug

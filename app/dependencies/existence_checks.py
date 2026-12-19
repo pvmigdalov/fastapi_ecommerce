@@ -1,4 +1,3 @@
-from typing import NoReturn
 from uuid import UUID
 
 from fastapi import status
@@ -74,7 +73,7 @@ async def check_review_exists(session: session_dependency, review_id: UUID) -> R
 
 async def check_user_by_username_or_email(
     session: session_dependency, user: CreateUser
-) -> NoReturn | None:
+) -> None:
     checked_user = await UserCrudManager.select_by_username_or_email(
         session, user.username, user.email
     )

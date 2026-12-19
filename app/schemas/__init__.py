@@ -1,9 +1,8 @@
 from .auth import JWTTokens
 from .categories import Category, CreateCategory
+from .common import PagePaginationSchema
 from .products import Product, ProductCreate, ProductUpdate
 from .users import CreateUser, User, UserRole
-from .common import PagePaginationSchema
-
 
 __all__ = (
     "Category",

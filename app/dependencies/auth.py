@@ -7,18 +7,17 @@ from app.auth_utils import AuthHelper
 from app.crud import (
     UserCrudManager,
 )
-from app.models import Product, User, UserRole, Review
-from app.schemas import CreateUser
 from app.exceptions.auth import (
     AdminDoesNotExistsException,
     CustomerDoesNotExistsException,
-    UserAlreadyExistsException,
     SupplierDoesNotExistsException,
+    UserAlreadyExistsException,
 )
+from app.models import Product, Review, User, UserRole
+from app.schemas import CreateUser
 
 from .db import session_dependency
 from .existence_checks import check_product_exists, check_review_exists
-
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/token")
 

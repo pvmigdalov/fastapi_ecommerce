@@ -1,12 +1,12 @@
-from typing import Sequence, TYPE_CHECKING
+from typing import TYPE_CHECKING, Sequence
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Product
 from app.schemas import PagePaginationSchema
-from .crud import BaseCrudManager, PagePaginator
 
+from .crud import BaseCrudManager, PagePaginator
 
 if TYPE_CHECKING:
     from app.crud import CategoryCrudManager

@@ -2,6 +2,7 @@ from sqlalchemy import select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import User
+
 from .crud import BaseCrudManager
 
 

@@ -5,13 +5,12 @@ from fastapi import Depends, status
 from redis.asyncio import Redis
 
 from app.database.redis import async_get_redis_rate_limiter, get_redis_rate_limiter
-from app.models import User
 from app.exceptions.rate_limiting import TooManyRequestsException
+from app.models import User
 from app.rate_limiters import AntiSpamRateLimiter
 from app.settings import settings
 
 from .auth import get_current_user
-
 
 lua_script_path = Path("app/rate_limiters/lua/anti_spam_interval.lua").absolute()
 redis_rate_limiter_client = get_redis_rate_limiter(

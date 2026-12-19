@@ -7,12 +7,11 @@ from app.auth_utils import AuthHelper
 from app.crud import UserCrudManager
 from app.dependencies import (
     check_user_by_username_or_email,
-    session_dependency,
     get_current_user,
+    session_dependency,
 )
 from app.models import User as UserModel
 from app.schemas import CreateUser, JWTTokens, User
-
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 

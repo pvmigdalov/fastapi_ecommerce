@@ -1,10 +1,10 @@
-import asyncio
 import argparse
+import asyncio
 
-from app.database import get_db_session
 from app.auth_utils import AuthHelper
-from app.models import User, UserRole
 from app.crud import UserCrudManager
+from app.database import get_db_session
+from app.models import User, UserRole
 
 
 async def create_admin(name: str, username: str, email: str, password: str):

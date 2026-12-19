@@ -1,6 +1,5 @@
 from sqlalchemy import DDL
 
-
 create_reviews_rating_func = DDL(
     """
     CREATE OR REPLACE FUNCTION recalc_product_rating()

@@ -7,9 +7,8 @@ from app.exceptions import BaseApplicationException
 from app.exceptions import auth as auth_exc
 from app.exceptions import categories as categories_exc
 from app.exceptions import products as products_exc
-from app.exceptions import reviews as reviews_exc
 from app.exceptions import rate_limiting as rate_limiting_exc
-
+from app.exceptions import reviews as reviews_exc
 
 AUTH_EXCEPTIONS = (
     auth_exc.base.BaseAuthException,

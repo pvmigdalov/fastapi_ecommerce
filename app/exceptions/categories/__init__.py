@@ -5,7 +5,6 @@ from .category_exceptions import (
     FindCycleParentsCategoryException,
 )
 
-
 __all__ = (
     "base",
     "CategoryAlreadyExistsException",

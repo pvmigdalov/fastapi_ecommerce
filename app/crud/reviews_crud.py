@@ -1,5 +1,5 @@
-from uuid import UUID
 from typing import Any, Mapping, Sequence
+from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 

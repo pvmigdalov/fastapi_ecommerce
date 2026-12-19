@@ -1,6 +1,5 @@
 import asyncio
 import sys
-
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -8,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent.absolute()))
 
 from sqlalchemy import update
 
-from app.database import get_db_session, Base
+from app.database import Base, get_db_session
 from app.models import Category, Product, Review, User
 
 

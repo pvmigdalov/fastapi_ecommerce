@@ -10,12 +10,11 @@ from .db import session_dependency
 from .existence_checks import (
     check_category_exists,
     check_product_exists,
+    check_review_exists,
     check_user_by_username_or_email,
     check_user_exists,
-    check_review_exists,
 )
 from .rate_limiting import anti_spam_by_user_id
-
 
 __all__ = (
     "anti_spam_by_user_id",

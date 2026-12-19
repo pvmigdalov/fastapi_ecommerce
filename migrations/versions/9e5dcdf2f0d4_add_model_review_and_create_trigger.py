@@ -8,8 +8,8 @@ Create Date: 2026-10-08 21:01:10.876469
 
 from typing import Sequence, Union
 
-from alembic import op
 import sqlalchemy as sa
+from alembic import op
 
 from app.models.triggers import (
     create_reviews_rating_func,
@@ -17,7 +17,6 @@ from app.models.triggers import (
     drop_reviews_rating_func,
     drop_reviews_rating_trigger,
 )
-
 
 # revision identifiers, used by Alembic.
 revision: str = "9e5dcdf2f0d4"

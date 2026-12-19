@@ -8,13 +8,13 @@ Create Date: 2026-11-29 00:45:42.605346
 
 from typing import Sequence, Union
 
-from alembic import op
 import sqlalchemy as sa
+from alembic import op
 
 from app.models.triggers import (
     create_set_updated_at_func,
-    drop_set_updated_at_func,
     create_set_updated_at_triger_ddl,
+    drop_set_updated_at_func,
     drop_set_updated_at_triger_ddl,
 )
 

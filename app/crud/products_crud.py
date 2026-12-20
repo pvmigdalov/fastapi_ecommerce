@@ -1,9 +1,10 @@
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
-from sqlalchemy import select
+from sqlalchemy import desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.exceptions.common import SearchQueryIsEmptyException
 from app.models import Product
 from app.schemas import PagePaginationSchema
 
@@ -39,3 +40,30 @@ class ProductCrudManager(BaseCrudManager[Product]):
         result = await session.scalars(stmt)
 
         return result.all()
+
+    @classmethod
+    async def search(
+        cls,
+        session: AsyncSession,
+        query: str,
+        is_active: bool = True,
+        pagination: PagePaginationSchema | None = None,
+    ) -> Sequence[Product]:
+        query = query.strip()
+        if not query:
+            raise SearchQueryIsEmptyException(status_code=400)
+
+        ts_query = func.websearch_to_tsquery("english", query)
+        rank_col = func.ts_rank_cd(cls.Model.tsv, ts_query).label("rank")
+
+        stmt = (
+            select(cls.Model, rank_col)
+            .where(cls.Model.is_active == is_active, cls.Model.tsv.op("@@")(ts_query))
+            .order_by(desc(rank_col), cls.Model.id)
+        )
+        if cls.paginator and pagination:
+            stmt = cls.paginator.inject(stmt, pagination.page, pagination.page_size)
+
+        result = await session.execute(stmt)
+        rows = result.all()
+        return [row[0] for row in rows]

@@ -6,6 +6,7 @@ from fastapi.requests import Request
 from app.exceptions import BaseApplicationException
 from app.exceptions import auth as auth_exc
 from app.exceptions import categories as categories_exc
+from app.exceptions import common as common_exc
 from app.exceptions import products as products_exc
 from app.exceptions import rate_limiting as rate_limiting_exc
 from app.exceptions import reviews as reviews_exc
@@ -51,6 +52,8 @@ RATE_LIMITING_EXCEPTIONS = (
     rate_limiting_exc.TooManyRequestsException,
 )
 
+COMMON_EXCEPTIONS = (common_exc.SearchQueryIsEmptyException,)
+
 
 def make_handler():
     async def handler(request: Request, exc: BaseApplicationException):
@@ -70,5 +73,6 @@ def register_exception_handlers(app: FastAPI):
         PRODUCTS_EXCEPTIONS,
         REVIEWS_EXCEPTIONS,
         RATE_LIMITING_EXCEPTIONS,
+        COMMON_EXCEPTIONS,
     ):
         app.add_exception_handler(exc_type, make_handler())

@@ -2,7 +2,9 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Annotated
 
-from pydantic import UUID4, AnyHttpUrl, BaseModel, ConfigDict, Field
+from pydantic import UUID4, AfterValidator, AnyHttpUrl, BaseModel, ConfigDict, Field
+
+HttpUrlStr = Annotated[AnyHttpUrl, AfterValidator(str)]
 
 
 class ProductCreate(BaseModel):
@@ -19,7 +21,7 @@ class ProductCreate(BaseModel):
     price: Annotated[
         Decimal, Field(..., gt=0, decimal_places=2, description="Product's price")
     ]
-    image_url: Annotated[AnyHttpUrl | None, Field(None, description="Image's url")]
+    image_url: Annotated[HttpUrlStr | None, Field(None, description="Image's url")]
     stock: Annotated[int, Field(0, description="Product's stock")]
     category_id: Annotated[UUID4, Field(..., description="Category uuid v4")]
     model_config = ConfigDict(extra="forbid")
@@ -41,7 +43,7 @@ class ProductUpdate(BaseModel):
         Decimal | None,
         Field(None, gt=0, decimal_places=2, description="Product's price"),
     ]
-    image_url: Annotated[AnyHttpUrl | None, Field(None, description="Image's url")]
+    image_url: Annotated[HttpUrlStr | None, Field(None, description="Image's url")]
     stock: Annotated[int | None, Field(None, description="Product's stock")]
     category_id: Annotated[UUID4 | None, Field(None, description="Category uuid v4")]
     model_config = ConfigDict(extra="forbid")

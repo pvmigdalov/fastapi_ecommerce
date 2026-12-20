@@ -23,6 +23,15 @@ from app.schemas import PagePaginationSchema, Product, ProductCreate, ProductUpd
 router = APIRouter(prefix="/products", tags=["Products"])
 
 
+@router.get("/search", response_model=Sequence[Product])
+async def search_products(
+    session: session_dependency,
+    query: Annotated[str, Query(min_length=1)],
+    pagination: Annotated[PagePaginationSchema, Query()],
+):
+    return await ProductCrudManager.search(session, query, pagination=pagination)
+
+
 @router.get("/", response_model=Sequence[Product])
 async def get_all_products(
     session: session_dependency, pagination: Annotated[PagePaginationSchema, Query()]
